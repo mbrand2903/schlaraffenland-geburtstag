@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Zuckerkrone – Schlaraffenland-Mission</title>
+<style>
+:root{--ink:#2b1640;--pink:#ff5fa8;--mint:#5fe0c0;--gold:#ffd23f;--lav:#a98bff}
+*{box-sizing:border-box}
+body{margin:0;background:#2b1640;font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px}
+.stage{position:relative;min-height:620px;display:flex;flex-direction:column;justify-content:flex-end;border:6px solid var(--ink);border-radius:24px;overflow:hidden;box-shadow:8px 8px 0 var(--pink)}
+.stage::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.35;background:radial-gradient(#ffffff88 22%,transparent 24%) 0 0/14px 14px}
+.sky{background:linear-gradient(#ff9ed2,#ffd6ef 45%,#bfe6ff)}
+.lolly{background:linear-gradient(#ffb3dc,#ffe6f3 55%,#bff0ff)}
+.fluss{background:linear-gradient(#ffd27a,#ff9a5c 55%,#7a3b1e)}
+.keks{background:linear-gradient(#b9e8ff,#e9fbff 60%,#c99450)}
+.karten{background:linear-gradient(#d8c4ff,#ffd6ef 60%,#fff3c4)}
+.gnom{background:linear-gradient(#a8e6ff,#d7ffd5 55%,#7fd98f)}
+.suche{background:linear-gradient(#ffe9a8,#ffc27a)}
+.hive{background:#ffd34d}
+.truhe{background:radial-gradient(circle at 50% 45%,#fff3a8,#ffb84d 60%,#c76b1a)}
+.schloss{background:linear-gradient(#24143d,#5a2f96 70%,#7e4fc2)}
+.gold{background:radial-gradient(circle at 50% 35%,#fff9d6,#ffd23f 55%,#e89a00)}
+.namen{background:linear-gradient(#ff9ed2,#c7e9ff)}
+.deco{position:absolute;inset:0;z-index:0;overflow:hidden}
+.content{position:relative;z-index:3;padding:14px}
+.hud{position:absolute;top:12px;left:12px;right:12px;z-index:4;display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.hud span{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;box-shadow:3px 3px 0 var(--ink)}
+.dlgbox{background:#fff;border:5px solid var(--ink);border-radius:20px;padding:14px 18px 16px;box-shadow:6px 6px 0 var(--ink)}
+.who{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:2px 12px;font-size:.95rem;margin-bottom:6px}
+.dlg{font-size:1.2rem;line-height:1.45;margin:0;font-weight:700;min-height:3.4em}
+.body{margin-top:12px}
+.btn{display:block;width:100%;font:inherit;font-weight:900;font-size:1.2rem;border:4px solid var(--ink);border-radius:16px;padding:14px;margin:10px 0;background:var(--pink);color:#fff;box-shadow:0 6px 0 var(--ink);cursor:pointer;text-shadow:2px 2px 0 var(--ink)}
+.btn.alt{background:var(--mint);color:var(--ink);text-shadow:none}
+.btn.alt2{background:var(--lav)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+input{font:inherit;font-size:1.2rem;width:100%;padding:12px 14px;border-radius:14px;border:4px solid var(--ink);margin:6px 0 10px}
+.lbl{font-weight:800;display:block}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.warn{color:#b3261e;font-weight:800;font-size:1.05rem;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;display:inline-block;margin:4px 0}
+.status{display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800}
+.prize{background:var(--gold);border:4px solid var(--ink);border-radius:16px;padding:14px;font-size:1.15rem;margin:10px 0}
+.recap{font-size:1.05rem;line-height:1.5;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 16px}
+.recap p{margin:6px 0}
+/* Fee */
+.fairy{position:absolute;top:8%;right:6%;width:150px;z-index:2;animation:fly 3.6s ease-in-out infinite}
+.fee{width:100%;height:auto;display:block;filter:drop-shadow(0 0 10px #fff) drop-shadow(4px 4px 0 var(--ink))}
+.wl{transform-origin:72px 84px;animation:flapL .55s ease-in-out infinite alternate}
+.wr{transform-origin:128px 84px;animation:flapR .55s ease-in-out infinite alternate}
+@keyframes flapL{to{transform:scaleX(.45)}}
+@keyframes flapR{to{transform:scaleX(.45)}}
+@keyframes fly{50%{transform:translate(-26px,-18px) rotate(-4deg)}}
+/* Deko */
+.lol{position:absolute;width:86px;height:86px;border-radius:50%;background:repeating-conic-gradient(var(--c) 0 25deg,#fff 25deg 50deg);border:5px solid var(--ink);animation:sway 3s ease-in-out infinite}
+.lol::after{content:"";position:absolute;left:50%;top:100%;width:9px;height:160px;margin-left:-5px;background:#fff;border:4px solid var(--ink);border-top:0}
+@keyframes sway{50%{transform:rotate(5deg)}}
+.river{position:absolute;left:-5%;right:-5%;bottom:0;height:30%;background:linear-gradient(#7a4422,#3e1f0d);border-top:6px solid var(--ink);border-radius:50% 50% 0 0/28px 28px 0 0;overflow:hidden}
+.river::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff55,transparent);animation:shimmer 2.4s linear infinite;transform:translateX(-100%)}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.bridge{position:absolute;left:8%;right:8%;bottom:26%;height:80px;background-color:#e0a25a;border:5px solid var(--ink);border-radius:16px;background-image:radial-gradient(#b5722e 18%,transparent 20%);background-size:22px 22px}
+.rbridge{position:absolute;top:58px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:2}
+.rbridge i{width:34px;height:16px;border:3px solid var(--ink);border-radius:6px;background:var(--c);transition:opacity .4s}
+.gnome{position:absolute;left:50%;bottom:34%;width:160px;transform:translateX(-50%);animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,-14px)}}
+.chest{position:absolute;left:50%;top:38%;width:220px;transform:translate(-50%,-50%);z-index:2;animation:pop .7s both}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.lock{position:absolute;left:50%;top:36%;width:180px;transform:translate(-50%,-50%);z-index:2;animation:pop .7s both}
+.crownbig{position:absolute;left:50%;top:34%;width:220px;transform:translate(-50%,-50%);z-index:2;animation:rise 1.6s ease-out both}
+@keyframes rise{from{transform:translate(-50%,200%) scale(.6);opacity:0}}
+.rays{position:absolute;left:50%;top:36%;width:1000px;height:1000px;margin:-500px 0 0 -500px;background:repeating-conic-gradient(#ffffff77 0 6deg,transparent 6deg 18deg);animation:spin 14s linear infinite;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hexes{position:absolute;inset:0;opacity:.45;background:radial-gradient(circle,#c98a1a 22%,transparent 24%) 0 0/36px 36px,radial-gradient(circle,#c98a1a 22%,transparent 24%) 18px 18px/36px 36px}
+.stars{position:absolute;inset:0;background:radial-gradient(#fff 1.5px,transparent 2px) 0 0/60px 60px;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.35}}
+/* Lollis (Brücke) */
+.lollis{display:grid;grid-template-columns:repeat(3,96px);justify-content:center;gap:14px;margin:8px 0}
+.lol-btn{width:96px;height:96px;border-radius:50%;border:4px solid var(--ink);cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff9 0 12%,var(--c) 14%);box-shadow:0 6px 0 var(--ink)}
+.lol-btn:active{transform:scale(.94)}
+/* Karten */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:8px 0}
+.cflip{perspective:700px;height:120px;background:none;border:0;padding:0;cursor:pointer}
+.cinner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.cflip.open .cinner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:4px solid var(--ink);border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05rem;text-align:center;padding:8px}
+.fback{background:repeating-conic-gradient(var(--pink) 0 15deg,#fff 15deg 30deg)}
+.ffront{transform:rotateY(180deg);background:#fff}
+.ffront.gut{background:#bff5e2}
+.ffront.schlecht{background:#ffc6c6}
+/* Suche */
+.tiles{display:grid;grid-template-columns:repeat(4,80px);justify-content:center;gap:12px;margin:8px 0}
+.tile{width:80px;height:80px;border:4px solid var(--ink);border-radius:14px;background:repeating-linear-gradient(45deg,#ffe6a8 0 10px,#ffd27a 10px 20px);cursor:pointer;font-size:1.6rem;font-weight:900;color:var(--ink)}
+.tile.found{background:#bff5e2}
+.tile.nix{background:#ddd;cursor:default}
+/* Effekte */
+.stage.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-9px,4px)}40%{transform:translate(9px,-4px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,0)}}
+.flash{position:absolute;inset:0;z-index:5;pointer-events:none;animation:flash .6s forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.sfx{position:absolute;z-index:6;font:900 2.8rem/1 system-ui,sans-serif;color:#ffe14d;-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 var(--ink);pointer-events:none;animation:sfxpop .9s forwards;transform:rotate(var(--r))}
+@keyframes sfxpop{0%{transform:scale(.2) rotate(var(--r));opacity:0}30%{transform:scale(1.25) rotate(var(--r));opacity:1}80%{opacity:1}100%{transform:scale(1) rotate(var(--r));opacity:0}}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.foot{text-align:center;font-size:.85rem;color:#e9d9ff;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="app" aria-live="polite"></div>
+  <p class="foot">Läuft komplett auf diesem Gerät. Namen und Daten werden nirgendwo gespeichert.</p>
+</main>
+<script>
+// Preise für die drei Ausgänge hier eintragen (vor dem Geburtstag).
+const PREISE = {
+  gold:   '[PREIS EINTRAGEN: Goodie-Bag Gold]',
+  silber: '[PREIS EINTRAGEN: Goodie-Bag Silber]',
+  bronze: '[PREIS EINTRAGEN: Goodie-Bag Bronze]'
+};
+
+const FEE = `<svg class="fee" viewBox="0 0 200 200" role="img" aria-label="Fee Mirabelle">
+  <g class="wl"><ellipse cx="72" cy="84" rx="36" ry="52" transform="rotate(-22 72 84)" fill="#ffffffe6" stroke="#2b1640" stroke-width="4"/></g>
+  <g class="wr"><ellipse cx="128" cy="84" rx="36" ry="52" transform="rotate(22 128 84)" fill="#ffffffe6" stroke="#2b1640" stroke-width="4"/></g>
+  <path d="M72 132 Q100 118 128 132 L140 180 Q100 196 60 180 Z" fill="#ff8fc8" stroke="#2b1640" stroke-width="4"/>
+  <circle cx="100" cy="92" r="28" fill="#ffe0c7" stroke="#2b1640" stroke-width="4"/>
+  <path d="M72 90 Q100 52 128 90 Q118 72 100 70 Q82 72 72 90 Z" fill="#6b4eff" stroke="#2b1640" stroke-width="3"/>
+  <polygon points="84,62 90,44 100,58 110,44 116,62" fill="#ffd23f" stroke="#2b1640" stroke-width="3"/>
+  <circle cx="91" cy="94" r="4" fill="#2b1640"/><circle cx="109" cy="94" r="4" fill="#2b1640"/>
+  <path d="M92 106 Q100 112 108 106" stroke="#2b1640" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="82" cy="104" r="4" fill="#ff5fa8" opacity=".6"/><circle cx="118" cy="104" r="4" fill="#ff5fa8" opacity=".6"/>
+</svg>`;
+
+const GNOME = `<svg class="gnome" viewBox="0 0 160 180" aria-hidden="true">
+  <path d="M38 84 L80 6 L122 84 Z" fill="#e63946" stroke="#2b1640" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="80" cy="86" r="30" fill="#ffe0c7" stroke="#2b1640" stroke-width="5"/>
+  <path d="M52 96 Q80 156 108 96 Q104 132 80 140 Q56 132 52 96Z" fill="#fff" stroke="#2b1640" stroke-width="4"/>
+  <circle cx="70" cy="84" r="4" fill="#2b1640"/><circle cx="90" cy="84" r="4" fill="#2b1640"/>
+  <rect x="26" y="140" width="108" height="34" rx="16" fill="#3ec56a" stroke="#2b1640" stroke-width="5"/>
+</svg>`;
+
+const CHEST = `<svg class="chest" viewBox="0 0 200 160" aria-hidden="true">
+  <rect x="20" y="70" width="160" height="78" rx="10" fill="#b5651d" stroke="#2b1640" stroke-width="6"/>
+  <path d="M20 70 Q100 8 180 70 Z" fill="#d88a3c" stroke="#2b1640" stroke-width="6"/>
+  <rect x="88" y="60" width="24" height="34" fill="#ffd23f" stroke="#2b1640" stroke-width="4"/>
+</svg>`;
+
+const LOCK = `<svg class="lock" viewBox="0 0 160 180" aria-hidden="true">
+  <path d="M46 80 V50 a34 34 0 0 1 68 0 V80" fill="none" stroke="#c9c9dd" stroke-width="14"/>
+  <rect x="26" y="78" width="108" height="92" rx="16" fill="#ffd23f" stroke="#2b1640" stroke-width="6"/>
+  <circle cx="80" cy="118" r="12" fill="#2b1640"/>
+</svg>`;
+
+const crownSvg = (col, cls) => `<svg class="${cls}" viewBox="0 0 120 90" aria-hidden="true">
+  <polygon points="10,80 0,20 30,45 60,5 90,45 120,20 110,80" fill="${col}" stroke="#2b1640" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="60" cy="58" r="7" fill="#ff5fa8" stroke="#2b1640" stroke-width="3"/></svg>`;
+
+const FARBEN = [
+  {n:'rot',c:'#e63946'},{n:'orange',c:'#ff8c42'},{n:'gelb',c:'#ffd23f'},
+  {n:'grün',c:'#3ec56a'},{n:'blau',c:'#3a86ff'},{n:'lila',c:'#9b5de5'}
+];
+
+const CUT = [
+  {fairy:false, who:'Erzähler', text:'Es war einmal ein Land voller Süßigkeiten: Schokoflüsse, Lollibäume und Keksbrücken. Das war das Schlaraffenland.'},
+  {fairy:true,  who:'Fee Mirabelle', sfx:'SCHWUPP!', text:'Plötzlich flatterte Fee Mirabelle herbei. Ihre Zuckerkrone ist verschwunden! Ohne sie wird alles grau. Ihr müsst mir helfen!'}
+];
+
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const shuffle = a => { a = [...a]; for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+
+let S, typer = null;
+function reset(){
+  S = {screen:'cut', cut:0, namen:['Prinzessin'], feen:0, punkte:0, route:'', gnom:'', truhe:'',
+       bonbons:null, prog:0, fails:0, msg:'', queue:[], endeFx:false,
+       karten:null, kartenPick:null, gems:null, found:[]};
+}
+reset();
+
+const heldin = i => S.namen[i % S.namen.length];
+const alleNamen = () => S.namen.join(', ');
+
+/* ---------- Effekte ---------- */
+const stageEl = () => document.getElementById('stage');
+const FX = {
+  sfx(t){
+    const s = stageEl(); if (!s) return;
+    const el = document.createElement('div');
+    el.className = 'sfx'; el.textContent = t;
+    el.style.setProperty('--r', (Math.random()*16 - 8) + 'deg');
+    el.style.left = (14 + Math.random()*46) + '%';
+    el.style.top = (18 + Math.random()*26) + '%';
+    s.appendChild(el); setTimeout(() => el.remove(), 950);
+  },
+  flash(c){
+    const s = stageEl(); if (!s) return;
+    const f = document.createElement('div');
+    f.className = 'flash'; f.style.background = c || '#fff';
+    s.appendChild(f); setTimeout(() => f.remove(), 650);
+  },
+  shake(){
+    const s = stageEl(); if (!s || reduceMotion()) return;
+    s.classList.add('shake'); setTimeout(() => s.classList.remove('shake'), 460);
+  },
+  confetti(){
+    if (reduceMotion()) return;
+    const c = document.createElement('canvas');
+    c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight;
+    document.body.appendChild(c);
+    const g = c.getContext('2d');
+    const cols = ['#ff5fa8','#ffd23f','#5fe0c0','#a98bff','#ffffff'];
+    const ps = Array.from({length:200}, () => ({
+      x: Math.random()*c.width, y: -Math.random()*c.height*0.6,
+      vx: (Math.random()-0.5)*3, vy: 2 + Math.random()*4,
+      s: 7 + Math.random()*9, r: Math.random()*6, col: cols[(Math.random()*cols.length)|0]
+    }));
+    const t0 = performance.now();
+    (function frame(t){
+      g.clearRect(0,0,c.width,c.height);
+      for (const p of ps){
+        p.x += p.vx; p.y += p.vy; p.r += 0.2;
+        if (p.y > c.height) p.y = -10;
+        g.save(); g.translate(p.x, p.y); g.rotate(p.r);
+        g.fillStyle = p.col; g.fillRect(-p.s/2, -p.s/4, p.s, p.s/2); g.restore();
+      }
+      if (t - t0 < 4000) requestAnimationFrame(frame); else c.remove();
+    })(t0);
+  }
+};
+
+/* ---------- Text mit Schreibeffekt ---------- */
+function typeText(el, text){
+  clearInterval(typer);
+  if (reduceMotion()){ el.textContent = text; return; }
+  el.textContent = '';
+  el.onclick = () => { clearInterval(typer); el.textContent = text; };
+  let i = 0;
+  typer = setInterval(() => {
+    el.textContent = text.slice(0, ++i);
+    if (i >= text.length) clearInterval(typer);
+  }, 24);
+}
+
+/* ---------- Szenen ---------- */
+const msgHtml = () => S.msg ? `<p class="warn" role="status">${S.msg}</p>` : '';
+const tierOf = () => { const t = S.punkte + S.feen; return t >= 13 ? 'gold' : t >= 9 ? 'silber' : 'bronze'; };
+const LOLLI_DECO = `<div class="lol" style="left:4%;top:10%;--c:#ff5fa8"></div>
+  <div class="lol" style="left:72%;top:6%;--c:#ffd23f;width:100px;height:100px"></div>
+  <div class="lol" style="left:40%;top:24%;--c:#5fe0c0;width:64px;height:64px"></div>
+  <div class="river"></div>`;
+
+const SCENES = {
+  cut(){
+    const c = CUT[S.cut];
+    return {bg:'sky', fairy:c.fairy, who:c.who, text:c.text, hud:'Prolog', deco:'',
+      body:`<button class="btn" data-act="cutnext">Weiter</button>`};
+  },
+
+  namen(){
+    return {bg:'namen', fairy:true, who:'Fee Mirabelle', hud:'Wer spielt mit?', deco:'',
+      text:'Sagt mir eure Namen! Zuerst das Geburtstagskind, dann die Gäste. Trennt die Namen mit Komma.',
+      body:`<label class="lbl" for="namen">Namen (z. B. Lena, Mia, Emma, Sophie)</label>
+            <input id="namen" autofocus autocomplete="off" maxlength="200" placeholder="Geburtstagskind zuerst">
+            <button class="btn" data-act="namenstart">Mission starten</button>${msgHtml()}`};
+  },
+
+  lolly(){
+    return {bg:'lolly', fairy:true, who:'Fee Mirabelle', hud:'Etappe 1 von 4', deco:LOLLI_DECO,
+      text:`Vor uns liegt der Lollywald. Links rauscht ein Schokofluss, rechts führt eine Keksbrücke über den Bach. ${heldin(0)}, wohin gehen wir?`,
+      body:`<button class="btn" data-act="route" data-v="fluss">Links: Schokofluss (mutig)</button>
+            <button class="btn alt" data-act="route" data-v="keks">Rechts: Keksbrücke (sicher)</button>`};
+  },
+
+  rainbow(){
+    if (!S.bonbons) S.bonbons = shuffle(FARBEN);
+    const segs = FARBEN.map((f,i) => `<i style="--c:${f.c};opacity:${i < S.prog ? 1 : .25}"></i>`).join('');
+    const btns = S.bonbons.map(f =>
+      `<button class="lol-btn" data-act="bonbon" data-v="${f.n}" style="--c:${f.c}" aria-label="${f.n}"></button>`).join('');
+    return {bg: S.route === 'fluss' ? 'fluss' : 'keks', fairy:false, who:'Die Brücke', hud:'Etappe 1 von 4',
+      deco:(S.route === 'fluss' ? '<div class="river"></div>' : '<div class="bridge"></div><div class="river"></div>') + `<div class="rbridge">${segs}</div>`,
+      text:`${heldin(0)}, die Brücke öffnet sich nur mit dem Regenbogen-Schlüssel. Tippt die Bonbons in dieser Reihenfolge an: rot, orange, gelb, grün, blau, lila.`,
+      body:`<div class="lollis">${btns}</div><p><span class="status">Geschafft: ${S.prog} von 6</span></p>${msgHtml()}`};
+  },
+
+  karten(){
+    if (!S.karten){
+      S.karten = shuffle(['gut-punkte','gut-feen','zurueck','minus']);
+      S.kartenPick = null;
+    }
+    const label = {
+      'gut-punkte':{t:'Zuckerstern: +2 Punkte', c:'gut'},
+      'gut-feen':{t:'Feenstaub-Schauer: +2 Feenstaub', c:'gut'},
+      'zurueck':{t:'Kaugummi-Sturm: zurück zum Lollywald', c:'schlecht'},
+      'minus':{t:'Schokoladen-Klecks: -2 Punkte', c:'schlecht'}
+    };
+    const open = S.kartenPick !== null;
+    const cards = S.karten.map((k,i) => {
+      const l = label[k];
+      return `<button class="cflip ${open ? 'open' : ''}" data-act="karte" data-v="${i}" ${open ? 'disabled' : ''} aria-label="Karte ${i+1}">
+        <div class="cinner">
+          <div class="face fback">Karte ${i+1}</div>
+          <div class="face ffront ${l.c}">${l.t}</div>
+        </div></button>`;
+    }).join('');
+    let body = `<div class="cards">${cards}</div>`;
+    if (open){
+      const k = S.karten[S.kartenPick];
+      const txt = {
+        'gut-punkte':'Ein Zuckerstern! Das war gut.',
+        'gut-feen':'Feenstaub regnet auf euch herab!',
+        'zurueck':'Ein Kaugummi-Sturm wirft euch zurück zum Lollywald. Dort geht es neu los.',
+        'minus':'Oh nein, ein Schokoladen-Klecks. Zwei Punkte weg.'
+      }[k];
+      body += `<p class="status">${txt}</p><button class="btn" data-act="kartenweiter">Weiter</button>`;
+    }
+    return {bg:'karten', fairy:false, who:'Die Zuckerkarten', hud:'Etappe 2 von 4', deco:'',
+      text: open ? '' : `${heldin(1)}, zieht eine Karte. Gutes oder Schlechtes? Ihr entscheidet!`, body};
+  },
+
+  gnom(){
+    return {bg:'gnom', fairy:false, who:'Zuckergnom', hud:'Etappe 2 von 4', deco: GNOME + '<div class="river"></div>',
+      text:`Ein Zuckergnom springt aus einem Pilz. „${heldin(1)}, ich hab drei Geschenke. Welches willst du?“`,
+      body:`<button class="btn" data-act="gnom" data-v="gummi">Gummibärchen-Karte</button>
+            <button class="btn alt" data-act="gnom" data-v="zauber">Lakritz-Zauberstab</button>
+            <button class="btn alt2" data-act="gnom" data-v="freund">Keine Gabe, nur ein herzliches Danke</button>`};
+  },
+
+  suche(){
+    if (!S.gems){
+      const idx = shuffle([...Array(12).keys()]).slice(0,3);
+      S.gems = idx; S.found = [];
+    }
+    const tiles = Array.from({length:12}, (_,i) => {
+      const isF = S.found.includes(i), isN = S.nix && S.nix.includes(i);
+      const cls = isF ? 'found' : isN ? 'nix' : '';
+      return `<button class="tile ${cls}" data-act="suche" data-v="${i}" aria-label="Kachel ${i+1}">${isF ? '◆' : isN ? '·' : ''}</button>`;
+    }).join('');
+    return {bg:'suche', fairy:false, who:'Der Zuckerwald', hud:`Etappe 3 von 4 · Perlen: ${S.found.length}/3`, deco:'',
+      text:`${heldin(2)}, im Zuckerwald sind drei Zuckerperlen versteckt. Tippt auf die Kacheln, bis ihr alle drei gefunden habt!`,
+      body:`<div class="tiles">${tiles}</div>${msgHtml()}`};
+  },
+
+  riddle(){
+    return {bg:'hive', fairy:false, who:'Zuckergnom', hud:'Etappe 3 von 4', deco:'<div class="hexes"></div>',
+      text:`„${heldin(2)}, ich bin klebrig und süß, goldbraun, und Bienen machen mich. Was bin ich?“`,
+      body:`<label class="lbl" for="antw">Antwort</label>
+            <input id="antw" autofocus autocomplete="off" placeholder="Antwort eingeben">
+            <button class="btn" data-act="riddle">Antwort prüfen</button>${msgHtml()}`};
+  },
+
+  truhe(){
+    return {bg:'truhe', fairy:false, who:'Erzähler', hud:'Etappe 4 von 4', deco:'<div class="rays"></div>' + CHEST,
+      text:`Vor euch steht die Schatztruhe, verschlossen mit einem Zuckerschloss. ${heldin(3)}, wie öffnet ihr sie?`,
+      body:`<button class="btn" data-act="truhe" data-v="feen">Mit Feenstaub zaubern</button>
+            <button class="btn alt" data-act="truhe" data-v="mut">Mit Mut den Schlüssel suchen</button>`};
+  },
+
+  zahl(){
+    return {bg:'schloss', fairy:false, who:'Zuckerschloss', hud:'Etappe 4 von 4', deco:'<div class="stars"></div>' + LOCK,
+      text:'Am Schloss steht eine Rechenaufgabe: (4 + 5) × 2 = ? Die Antwort ist der Zahlencode.',
+      body:`<label class="lbl" for="code">Zahlencode</label>
+            <input id="code" autofocus inputmode="numeric" autocomplete="off" placeholder="Zahl eingeben">
+            <button class="btn" data-act="zahl">Code prüfen</button>${msgHtml()}`};
+  },
+
+  ende(){
+    if (!S.endeFx){ S.endeFx = true; S.queue.push(['confetti'], ['sfx','JUHU!'], ['flash','#fff9']); }
+    const tier = tierOf();
+    const krone = {gold:'Goldene Zuckerkrone', silber:'Silberne Zuckerkrone', bronze:'Bronzene Zuckerkrone'}[tier];
+    const col = {gold:'#ffd23f', silber:'#d8e3ef', bronze:'#d98b4a'}[tier];
+    const weg = S.route === 'fluss' ? 'Ihr seid mutig über den Schokofluss gesprungen.' : 'Ihr seid sicher über die Keksbrücke gegangen.';
+    const gn = {gummi:'Die Gummibärchen-Karte habt ihr dem Gnom abgenommen.', zauber:'Den Lakritz-Zauberstab habt ihr mitgenommen.', freund:'Euer Dank hat den Gnom zum Lächeln gebracht.'}[S.gnom];
+    const tr = S.truhe === 'feen' ? 'Mit Feenstaub habt ihr die Truhe geöffnet.' : 'Mit Mut habt ihr den Schlüssel gefunden.';
+    return {bg:'gold', fairy:true, who:'Fee Mirabelle', hud:'Ziel', deco:'<div class="rays"></div>' + crownSvg(col, 'crownbig'),
+      text:`Die ${krone} geht an ${S.namen[0]}! Ihr habt das Schlaraffenland gerettet, ${alleNamen()}!`,
+      body:`<div class="recap"><p>${weg}</p><p>${gn}</p><p>${tr}</p></div>
+            <div class="prize"><b>Euer Gewinn:</b> ${PREISE[tier]}</div>
+            <button class="btn" data-act="restart">Noch einmal spielen</button>`};
+  }
+};
+
+/* ---------- Rendern ---------- */
+const app = document.getElementById('app');
+function render(){
+  const sc = SCENES[S.screen]();
+  app.innerHTML = `<div class="stage ${sc.bg}" id="stage">
+    <div class="deco">${sc.deco || ''}</div>
+    ${sc.fairy ? `<div class="fairy">${FEE}</div>` : ''}
+    <div class="hud"><span>${sc.hud}</span><span>Feenstaub: ${S.feen}</span></div>
+    <div class="content">
+      <div class="dlgbox"><b class="who">${sc.who}</b><p class="dlg" id="dlg"></p></div>
+      <div class="body">${sc.body}</div>
+    </div>
+  </div>`;
+  typeText(document.getElementById('dlg'), sc.text);
+  const q = S.queue; S.queue = [];
+  for (const [k, v] of q){
+    if (k === 'sfx' && v) FX.sfx(v);
+    if (k === 'flash') FX.flash(v);
+    if (k === 'shake') FX.shake();
+    if (k === 'confetti') FX.confetti();
+  }
+  const f = app.querySelector('input[autofocus]'); if (f) f.focus();
+}
+function go(id){ S.screen = id; S.msg = ''; S.fails = 0; render(); }
+
+/* ---------- Aktionen ---------- */
+const ACT = {
+  cutnext(){
+    S.cut++;
+    if (S.cut >= CUT.length){ go('namen'); return; }
+    if (CUT[S.cut].sfx) S.queue.push(['sfx', CUT[S.cut].sfx]);
+    render();
+  },
+  namenstart(){
+    const raw = document.getElementById('namen').value;
+    const liste = raw.split(',').map(s => s.trim().slice(0,20)).filter(Boolean).slice(0,8);
+    if (!liste.length){ S.msg = 'Bitte mindestens einen Namen eingeben.'; render(); return; }
+    S.namen = liste;
+    go('lolly');
+  },
+  route(d){
+    S.route = d.v;
+    S.prog = 0; S.bonbons = null; S.msg = '';
+    S.feen += d.v === 'fluss' ? 2 : 1;
+    S.queue.push(['sfx', d.v === 'fluss' ? 'SPLASH!' : 'KNACK!'], ['flash','#fff9']);
+    go('rainbow');
+  },
+  bonbon(d){
+    if (d.v === FARBEN[S.prog].n){
+      S.prog++; S.msg = '';
+      S.queue.push(['sfx','PLING!']);
+      if (S.prog === 6){
+        S.punkte += 2;
+        S.queue.push(['sfx','SUPER!'], ['flash','#fff9']);
+        S.karten = null; go('karten'); return;
+      }
+    } else {
+      S.prog = 0;
+      S.msg = 'Falsche Farbe. Die Brücke fängt wieder bei Rot an.';
+      S.queue.push(['shake'], ['sfx','BÄM!']);
+    }
+    render();
+  },
+  karte(d){
+    if (S.kartenPick !== null) return;
+    S.kartenPick = Number(d.v);
+    const k = S.karten[S.kartenPick];
+    if (k === 'gut-punkte'){ S.punkte += 2; S.queue.push(['sfx','SUPER!'], ['flash','#fff9']); }
+    if (k === 'gut-feen'){ S.feen += 2; S.queue.push(['sfx','GLITZER!'], ['flash','#ffd23fcc']); }
+    if (k === 'zurueck'){ S.queue.push(['shake'], ['sfx','WUSCH!']); }
+    if (k === 'minus'){ S.punkte = Math.max(0, S.punkte - 2); S.queue.push(['shake'], ['sfx','BÄH!']); }
+    render();
+  },
+  kartenweiter(){
+    const k = S.karten[S.kartenPick];
+    S.karten = null; S.kartenPick = null;
+    if (k === 'zurueck'){ S.route = ''; go('lolly'); return; }
+    go('gnom');
+  },
+  gnom(d){
+    S.gnom = d.v;
+    if (d.v === 'gummi') S.punkte += 1;
+    if (d.v === 'zauber') S.feen += 2;
+    if (d.v === 'freund') S.punkte += 2;
+    S.queue.push(['sfx','BOING!']);
+    go('suche');
+  },
+  suche(d){
+    const i = Number(d.v);
+    if (S.found.includes(i) || (S.nix && S.nix.includes(i))) return;
+    if (S.gems.includes(i)){
+      S.found.push(i); S.msg = '';
+      S.queue.push(['sfx','GLITZER!']);
+      if (S.found.length === 3){
+        S.punkte += 2;
+        S.queue.push(['sfx','SUPER!'], ['flash','#fff9']);
+        S.nix = null; go('riddle'); return;
+      }
+    } else {
+      S.nix = [...(S.nix || []), i];
+      S.msg = 'Hier nichts. Sucht weiter!';
+      S.queue.push(['sfx','NIX!']);
+    }
+    render();
+  },
+  riddle(){
+    const v = document.getElementById('antw').value.trim().toLowerCase();
+    if (v === 'honig'){
+      S.punkte += 2;
+      S.queue.push(['sfx','SUPER!'], ['flash','#fff9']);
+      go('truhe'); return;
+    }
+    S.fails++;
+    S.msg = S.fails >= 2 ? 'Tipp: Das streicht man aufs Brot, und Bienen machen es.' : 'Leider nicht. Probiert es noch einmal!';
+    S.queue.push(['shake'], ['sfx','BÄH!']);
+    render();
+  },
+  truhe(d){
+    S.truhe = d.v;
+    if (d.v === 'feen'){ S.feen += 1; S.queue.push(['flash','#ffd23fcc'], ['sfx','KLICK!']); }
+    else S.queue.push(['sfx','KLICK!']);
+    go('zahl');
+  },
+  zahl(){
+    const v = Number(document.getElementById('code').value.trim());
+    if (v === 18){
+      S.punkte += 2;
+      S.queue.push(['sfx','KLACK!'], ['flash','#fff9']);
+      go('ende'); return;
+    }
+    S.fails++;
+    S.msg = S.fails >= 2 ? 'Tipp: Erst die Klammer rechnen, dann mal 2.' : 'Leider nicht. Rechnet noch einmal nach!';
+    S.queue.push(['shake'], ['sfx','BÄH!']);
+    render();
+  },
+  restart(){ reset(); render(); }
+};
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) ACT[b.dataset.act](b.dataset);
+});
+app.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT'){
+    const btn = e.target.closest('.body') && e.target.closest('.body').querySelector('.btn');
+    if (btn) btn.click();
+  }
+});
+render();
+</script>
+</body>
+</html>
